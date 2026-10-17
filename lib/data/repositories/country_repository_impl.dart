@@ -3,7 +3,7 @@ import '../../domain/entities/countries_page.dart';
 import '../../domain/entities/country.dart';
 import '../../domain/repositories/country_repository.dart';
 import '../datasources/local/country_cache_data_source.dart';
-import '../datasources/remote/rest_countries_api.dart';
+import '../datasources/remote/countries_api.dart';
 
 /// Реализация [CountryRepository] со стратегией offline-first:
 ///
@@ -14,7 +14,7 @@ import '../datasources/remote/rest_countries_api.dart';
 /// 5. кэша тоже нет → ошибка, экран показывает состояние error.
 class CountryRepositoryImpl implements CountryRepository {
   CountryRepositoryImpl({
-    required RestCountriesApi api,
+    required CountriesApi api,
     required CountryCacheDataSource cache,
     this.cacheTtl = const Duration(hours: 12),
     DateTime Function()? clock,
@@ -22,7 +22,7 @@ class CountryRepositoryImpl implements CountryRepository {
         _cache = cache,
         _clock = clock ?? DateTime.now;
 
-  final RestCountriesApi _api;
+  final CountriesApi _api;
   final CountryCacheDataSource _cache;
   final Duration cacheTtl;
   final DateTime Function() _clock;
@@ -113,6 +113,9 @@ class CountryRepositoryImpl implements CountryRepository {
   @override
   Future<Country> getCountry(String code) async {
     final normalized = code.toUpperCase();
+    // Справочник уже содержит все поля — если список загружен, сеть не нужна.
+    final cached = _memory?.where((c) => c.code == normalized).firstOrNull;
+    if (cached != null) return cached;
     try {
       final model = await _api.fetchByCode(normalized);
       await _cache.saveDetail(model);

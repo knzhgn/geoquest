@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 /// Страна — сущность доменного слоя.
 ///
 /// Чистый Dart: ничего не знает про JSON, Hive и Flutter.
-/// Данные приходят из REST Countries и преобразуются в Country в слое data.
+/// Данные приходят из сети (см. CountriesApi) и преобразуются в Country в слое data.
 class Country extends Equatable {
   const Country({
     required this.code,

@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geoquest/core/error/failures.dart';
 import 'package:geoquest/data/datasources/local/country_cache_data_source.dart';
-import 'package:geoquest/data/datasources/remote/rest_countries_api.dart';
+import 'package:geoquest/data/datasources/remote/countries_api.dart';
 import 'package:geoquest/data/models/country_model.dart';
 import 'package:geoquest/data/repositories/country_repository_impl.dart';
 import 'package:geoquest/domain/entities/countries_page.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockApi extends Mock implements RestCountriesApi {}
+class MockApi extends Mock implements CountriesApi {}
 
 class MockCache extends Mock implements CountryCacheDataSource {}
 

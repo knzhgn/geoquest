@@ -4,7 +4,7 @@ import '../../domain/entities/country.dart';
 
 part 'country_model.g.dart';
 
-/// DTO страны в формате REST Countries v3.1.
+/// DTO страны в формате REST Countries v3 / mledoze/countries.
 ///
 /// Структура классов повторяет JSON один в один, поэтому
 /// `toJson()` выдаёт тот же формат, что пришёл с сервера, —

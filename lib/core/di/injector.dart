@@ -11,7 +11,7 @@ import '../../data/datasources/local/hive_boxes.dart';
 import '../../data/datasources/local/quiz_history_data_source.dart';
 import '../../data/datasources/local/session_data_source.dart';
 import '../../data/datasources/local/settings_data_source.dart';
-import '../../data/datasources/remote/rest_countries_api.dart';
+import '../../data/datasources/remote/countries_api.dart';
 import '../../data/datasources/remote/user_firestore_data_source.dart';
 import '../../data/repositories/country_repository_impl.dart';
 import '../../data/repositories/favorites_repository_impl.dart';
@@ -53,10 +53,10 @@ Future<void> configureDependencies() async {
 
   sl
     ..registerSingleton<SharedPreferences>(prefs)
-    ..registerLazySingleton(RestCountriesApi.createDio)
+    ..registerLazySingleton(CountriesApi.createDio)
 
     // --- Data sources ---
-    ..registerLazySingleton(() => RestCountriesApi(sl()))
+    ..registerLazySingleton(() => CountriesApi(sl()))
     ..registerLazySingleton(() => CountryCacheDataSource(boxes[HiveBoxes.cache]!))
     ..registerLazySingleton(() => FavoritesDataSource(boxes[HiveBoxes.favorites]!))
     ..registerLazySingleton(() => QuizHistoryDataSource(boxes[HiveBoxes.quizHistory]!))

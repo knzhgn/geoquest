@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geoquest/data/datasources/remote/countries_api.dart';
 import 'package:geoquest/data/models/country_mapper.dart';
 import 'package:geoquest/data/models/country_model.dart';
 
@@ -75,5 +76,31 @@ void main() {
     expect(restored, country);
     expect(restored.borders, country.borders);
     expect(restored.nameRu, 'Казахстан');
+  });
+
+  test('CountriesApi.enrich: запись mledoze + население Всемирного банка → CountryModel', () {
+    final raw = {
+      'name': {'common': 'Kazakhstan', 'official': 'Republic of Kazakhstan', 'native': {}},
+      'cca2': 'KZ',
+      'cca3': 'KAZ',
+      'capital': ['Astana'],
+      'region': 'Asia',
+      'subregion': '',
+      'area': 2724900,
+      'latlng': [48, 68],
+      'languages': {'kaz': 'Kazakh'},
+      'translations': {
+        'rus': {'official': 'Республика Казахстан', 'common': 'Казахстан'},
+      },
+    };
+    final country =
+        CountryModel.fromJson(CountriesApi.enrich(raw, {'KAZ': 20843754})).toEntity();
+
+    expect(country.population, 20843754);
+    expect(country.flagUrl, 'https://flagcdn.com/w320/kz.png');
+    expect(country.subregion, isNull);
+    expect(country.nameRu, 'Казахстан');
+    expect(country.area, 2724900);
+    expect(country.timezones, isEmpty);
   });
 }

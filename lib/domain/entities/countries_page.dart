@@ -37,7 +37,7 @@ class CountriesResult extends Equatable {
   List<Object?> get props => [countries, fromCache];
 }
 
-/// Регионы мира в терминах REST Countries.
+/// Регионы мира (как в справочнике стран).
 enum WorldRegion {
   africa('Africa'),
   americas('Americas'),

@@ -164,8 +164,8 @@ class Strings {
       'Demo: setState → InheritedWidget → Provider');
   String get about => _t('О приложении', 'About');
   String get aboutText => _t(
-        'Данные: REST Countries (restcountries.com), флаги: flagcdn.com.',
-        'Data: REST Countries (restcountries.com), flags: flagcdn.com.',
+        'Данные: mledoze/countries (через jsDelivr), население — Всемирный банк, флаги — flagcdn.com.',
+        'Data: mledoze/countries (via jsDelivr), population — World Bank, flags — flagcdn.com.',
       );
 }
 

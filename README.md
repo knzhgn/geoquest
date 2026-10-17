@@ -99,12 +99,21 @@ lib/
 
 ## Данные: REST API и JSON (неделя 5)
 
-- Источник — открытый API [REST Countries v3.1](https://restcountries.com) (без ключа):
-  `GET /all?fields=…` — список, `GET /alpha/{code}` — подробная карточка.
-- Клиент — `dio` с таймаутами (подключение 10 с, ответ 20 с); все `DioException`
-  переводятся в доменные ошибки `NetworkFailure / ServerFailure / NotFoundFailure`.
+- Источники (открытые, без API-ключей, с CORS — работают и на Android, и в браузере):
+  - справочник стран — датасет [mledoze/countries](https://github.com/mledoze/countries) через CDN jsDelivr
+    (тот же формат, на котором был построен REST Countries v3);
+  - население — [REST API Всемирного банка](https://datahelpdesk.worldbank.org/knowledgebase/articles/889392),
+    индикатор `SP.POP.TOTL`;
+  - флаги — flagcdn.com по коду страны.
+
+  Изначально использовался REST Countries v3.1, но в октябре 2026 его отключили
+  (новая v5 требует регистрацию и ключ), поэтому источник заменён — благодаря паттерну
+  Repository изменился только один класс `CountriesApi`.
+- Клиент — `dio` с таймаутами (подключение 15 с, ответ 30 с); два запроса идут параллельно и
+  объединяются по коду alpha-3. Все `DioException` переводятся в доменные ошибки
+  `NetworkFailure / ServerFailure / NotFoundFailure`.
 - Модели — `json_serializable` (`lib/data/models/country_model.dart` + сгенерированный `.g.dart`).
-  Перегенерация: `dart run build_runner build --delete-conflicting-outputs`.
+  Перегенерация: `dart run build_runner build`.
 - Состояния экранов: **loading / success / error / empty** (`lib/core/widgets/state_views.dart`).
 - Поиск с debounce 400 мс, pull-to-refresh, бесконечная прокрутка по 20 элементов.
 
@@ -207,7 +216,7 @@ flutter run
 | 2 | Виджеты и UI | ✅ | `docs/sketches.png`, `lib/presentation/*`, `core/theme` |
 | 3 | setState / InheritedWidget / Provider | ✅ | `presentation/state_demo/`, `settings_provider.dart` |
 | 4 | BLoC, слои, Repository, DI | ✅ | `domain/`, `data/`, `core/di/injector.dart` |
-| 5 | REST API и JSON | ✅ | `data/datasources/remote/`, `data/models/` |
+| 5 | REST API и JSON | ✅ | `data/datasources/remote/countries_api.dart`, `data/models/` |
 | 6 | Локальное хранение | ✅ | `data/datasources/local/`, `country_repository_impl.dart` |
 | 7 | Навигация и адаптивность | ✅ | `core/router/`, `presentation/shell/app_shell.dart` |
 | 8 | Firebase | ✅ | `firebase_auth_repository.dart`, `user_firestore_data_source.dart`, `firestore.rules`, `push_notification_service.dart` |
@@ -220,5 +229,6 @@ flutter run
 
 ## Источники данных
 
-- [REST Countries](https://restcountries.com) — данные о странах (открытый API, MPL-2.0).
+- [mledoze/countries](https://github.com/mledoze/countries) — данные о странах (ODbL).
+- [World Bank API](https://data.worldbank.org) — население (CC BY 4.0).
 - [Flagpedia / flagcdn.com](https://flagcdn.com) — изображения флагов.

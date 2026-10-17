@@ -4,7 +4,7 @@ import 'package:hive_ce/hive.dart';
 
 import '../../models/country_model.dart';
 
-/// Кэш ответов REST Countries в Hive.
+/// Кэш ответа API со списком стран в Hive.
 ///
 /// Хранит полный список стран (с временем сохранения) и
 /// подробные карточки стран, которые пользователь открывал.
