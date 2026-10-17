@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// GeoQuest: каждый пользователь видит и меняет только свои данные.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Профиль: users/{uid}
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'updatedAt', 'fcmTokens'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100;
+
+      // Избранное: users/{uid}/favorites/{code}
+      match /favorites/{code} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.code == code
+          && code.size() == 3;
+      }
+
+      // Результаты викторин: users/{uid}/quiz_results/{id}
+      match /quiz_results/{resultId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.total is int
+          && request.resource.data.correct is int
+          && request.resource.data.correct >= 0
+          && request.resource.data.correct <= request.resource.data.total
+          && request.resource.data.total <= 50;
+        // Результат нельзя «подправить» задним числом.
+        allow update: if false;
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Всё остальное закрыто.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

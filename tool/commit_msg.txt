@@ -1,0 +1,13 @@
+GeoQuest: недели 1–8 — справочник стран и викторины на Flutter
+
+Неделя 1: README (цель, аудитория, аналоги, экраны), задачи на Dart
+Неделя 2: экраны на Material 3, светлая/тёмная тема, эскизы
+Неделя 3: setState -> InheritedWidget -> Provider, сравнение в README
+Неделя 4: слои presentation/domain/data, Repository, DI (get_it), BLoC/Cubit
+Неделя 5: REST Countries через dio, json_serializable, loading/error/empty, debounce, пагинация
+Неделя 6: SharedPreferences, Hive, offline-first
+Неделя 7: GoRouter, вложенная навигация, redirect, адаптивная вёрстка
+Неделя 8: Firebase Auth (email + Google), Cloud Firestore, Security Rules, FCM
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KAT2CRzMgDSDuRZAnLrBQ1
