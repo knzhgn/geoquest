@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +17,7 @@ import '../../domain/entities/country.dart';
 import '../../domain/entities/quiz.dart';
 import '../auth/auth_cubit.dart';
 import '../settings/settings_provider.dart';
+import '../shake/shake_cubit.dart';
 import 'home_cubit.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -24,7 +28,8 @@ class HomeScreen extends StatelessWidget {
     final s = context.s;
     final userName = context.select((AuthCubit c) => c.state.user?.name ?? '');
 
-    return Scaffold(
+    return _ShakeToOpen(
+      child: Scaffold(
       appBar: AppBar(title: Text(s.hello(userName))),
       body: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) {
@@ -70,11 +75,17 @@ class HomeScreen extends StatelessWidget {
                       const _QuickQuizCard(),
                     ],
                     const SizedBox(height: 12),
+                    const _MapCard(),
+                    const SizedBox(height: 12),
                     _StatsRow(state: state),
                     const SizedBox(height: 24),
                     Text(s.exploreRegions, style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     const _RegionsGrid(),
+                    if (!kIsWeb) ...[
+                      const SizedBox(height: 24),
+                      const _ShakeHint(),
+                    ],
                   ],
                 );
               },
@@ -82,6 +93,65 @@ class HomeScreen extends StatelessWidget {
           );
         },
       ),
+      ),
+    );
+  }
+}
+
+/// Неделя 11: встряхнули телефон → открываем случайную страну.
+/// ShakeCubit может отсутствовать (web, widget-тесты) — тогда ничего не делаем.
+class _ShakeToOpen extends StatefulWidget {
+  const _ShakeToOpen({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ShakeToOpen> createState() => _ShakeToOpenState();
+}
+
+class _ShakeToOpenState extends State<_ShakeToOpen> {
+  StreamSubscription<ShakeState>? _subscription;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_subscription != null) return;
+    final cubit = context.read<ShakeCubit?>();
+    _subscription = cubit?.stream.listen((state) {
+      final country = state.picked;
+      if (country != null && mounted) context.go(Routes.countryDetail(country.code));
+    });
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _ShakeHint extends StatelessWidget {
+  const _ShakeHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.vibration, size: 18, color: theme.colorScheme.outline),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            context.s.shakeHint,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -162,6 +232,26 @@ class _QuickQuizCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Переход на карту мира (неделя 9).
+class _MapCard extends StatelessWidget {
+  const _MapCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    return Card(
+      child: ListTile(
+        key: const Key('home_map'),
+        leading: const Icon(Icons.map_outlined),
+        title: Text(s.worldMap),
+        subtitle: Text(s.worldMapHint),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(Routes.map),
       ),
     );
   }

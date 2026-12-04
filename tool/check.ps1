@@ -34,10 +34,12 @@ Set-Content -Path $Log -Value "Проверка $(Get-Date)" -Encoding UTF8
 $version = Run 'flutter --version' { flutter --version }
 $pub     = Run 'flutter pub get' { flutter pub get }
 $gen     = Run 'build_runner' { dart run build_runner build --delete-conflicting-outputs }
+$format  = Run 'dart format' { dart format lib test integration_test tool }
 $analyze = Run 'flutter analyze' { flutter analyze --no-fatal-infos }
-$test    = Run 'flutter test' { flutter test }
+$test    = Run 'flutter test --coverage' { flutter test --coverage }
+$cov     = Run 'coverage' { dart run tool/coverage.dart coverage/lcov.info 40 }
 
-if ($pub -eq 0 -and $analyze -eq 0 -and $test -eq 0) {
+if ($pub -eq 0 -and $analyze -eq 0 -and $test -eq 0 -and $cov -eq 0) {
     Write-Host "`nВСЁ ХОРОШО: анализ и тесты прошли." -ForegroundColor Green
     Add-Content -Path $Log -Value 'RESULT: OK' -Encoding UTF8
 } else {

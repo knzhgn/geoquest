@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -15,12 +16,15 @@ import '../../presentation/country_detail/country_detail_screen.dart';
 import '../../presentation/favorites/favorites_screen.dart';
 import '../../presentation/home/home_cubit.dart';
 import '../../presentation/home/home_screen.dart';
+import '../../presentation/map/map_cubit.dart';
+import '../../presentation/map/map_screen.dart';
 import '../../presentation/quiz/quiz_cubit.dart';
 import '../../presentation/quiz/quiz_history_cubit.dart';
 import '../../presentation/quiz/quiz_play_screen.dart';
 import '../../presentation/quiz/quiz_setup_screen.dart';
 import '../../presentation/settings/settings_provider.dart';
 import '../../presentation/settings/settings_screen.dart';
+import '../../presentation/shake/shake_cubit.dart';
 import '../../presentation/shell/app_shell.dart';
 import '../../presentation/state_demo/state_demo_screen.dart';
 import '../di/injector.dart';
@@ -61,6 +65,17 @@ GoRouter createRouter(AuthCubit auth) {
         name: 'login',
         builder: (context, state) => const LoginScreen(),
       ),
+      // Карта (неделя 9) — на корневом навигаторе, поверх вкладок.
+      // Открывается с главной и из карточки страны: /map?focus=KAZ.
+      GoRoute(
+        path: Routes.map,
+        name: 'map',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<MapCubit>()..load(focusCode: state.uri.queryParameters['focus']),
+          child: const MapScreen(),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
         branches: [
@@ -70,8 +85,12 @@ GoRouter createRouter(AuthCubit auth) {
               GoRoute(
                 path: Routes.home,
                 name: 'home',
-                builder: (context, state) => BlocProvider(
-                  create: (_) => sl<HomeCubit>()..load(),
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider(create: (_) => sl<HomeCubit>()..load()),
+                    // Встряхивание — только на телефоне (неделя 11).
+                    if (!kIsWeb) BlocProvider(create: (_) => sl<ShakeCubit>()..start()),
+                  ],
                   child: const HomeScreen(),
                 ),
               ),

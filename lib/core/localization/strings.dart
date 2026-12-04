@@ -64,6 +64,8 @@ class Strings {
   String get statCountries => _t('стран', 'countries');
   String get statFavorites => _t('в избранном', 'favorites');
   String get statBest => _t('лучший результат', 'best score');
+  String get shakeHint => _t('Встряхните телефон — откроется случайная страна',
+      'Shake your phone to open a random country');
 
   // Каталог
   String get searchHint =>
@@ -102,6 +104,24 @@ class Strings {
   String get noCapital => _t('нет', 'none');
   String get kmSquared => _t('км²', 'km²');
   String get perKm => _t('чел./км²', 'people/km²');
+
+  String get showOnMap => _t('На карте', 'Show on map');
+
+  // Карта (неделя 9)
+  String get worldMap => _t('Карта мира', 'World map');
+  String get worldMapHint =>
+      _t('Все страны на карте и ближайшие к вам', 'All countries on a map and the ones near you');
+  String get whereAmI => _t('Где я?', 'Where am I?');
+  String get locationDenied => _t('Нет доступа к геопозиции — разрешите его, чтобы найти страны рядом',
+      'No location access — allow it to find countries near you');
+  String get locationDeniedForever => _t('Доступ к геопозиции запрещён. Включите его в настройках приложения',
+      'Location access is blocked. Enable it in app settings');
+  String get locationServiceOff =>
+      _t('Геолокация на устройстве выключена', 'Location services are turned off');
+  String get locationUnavailable =>
+      _t('Не удалось определить местоположение', 'Could not get your location');
+  String get openSettings => _t('Настройки', 'Settings');
+  String distanceFromYou(String km) => _t('$km км от вас', '$km km from you');
 
   // Избранное
   String get favoritesEmpty =>
@@ -162,6 +182,30 @@ class Strings {
   String get open => _t('Открыть', 'Open');
   String get stateDemo => _t('Демо: setState → InheritedWidget → Provider',
       'Demo: setState → InheritedWidget → Provider');
+  // Устройство (неделя 11, Platform Channel)
+  String get device => _t('Устройство', 'Device');
+  String get deviceUnavailable => _t('Доступно только на Android', 'Available on Android only');
+  String get battery => _t('Заряд батареи', 'Battery');
+  String get charging => _t('заряжается', 'charging');
+  String get testVibration => _t('Проверить вибрацию', 'Test vibration');
+  String androidVersion(String v, int sdk) => 'Android $v (API $sdk)';
+
+  // Crashlytics (неделя 14)
+  String get diagnostics => _t('Диагностика', 'Diagnostics');
+  String get crashlyticsTest => _t('Отправить тестовую ошибку в Crashlytics',
+      'Send a test error to Crashlytics');
+  String get crashlyticsSent => _t('Отчёт отправлен — он появится в консоли Firebase в течение нескольких минут',
+      'Report sent — it will appear in the Firebase console within a few minutes');
+  String get crashlyticsCrash => _t('Тестовый сбой приложения', 'Test crash');
+  String get crashlyticsCrashHint => _t('Приложение закроется; отчёт уйдёт при следующем запуске',
+      'The app will close; the report is sent on next launch');
+  String get crashlyticsOff => _t('Crashlytics работает только в Android-сборке с Firebase',
+      'Crashlytics works only in the Android build with Firebase');
+
+  String get optimizeImages => _t('Оптимизация изображений', 'Image optimization');
+  String get optimizeImagesHint => _t('Флаги загружаются и декодируются в размере экрана (для замеров в DevTools)',
+      'Flags are fetched and decoded at on-screen size (for DevTools profiling)');
+
   String get about => _t('О приложении', 'About');
   String get aboutText => _t(
         'Данные: mledoze/countries (через jsDelivr), население — Всемирный банк, флаги — flagcdn.com.',

@@ -56,3 +56,13 @@ tool/firebase_setup.ps1
 DIAGNOSE.bat
 tool/diagnose.ps1
 tool/firebase_project.txt
+
+# Подпись release-сборки (неделя 14) — никогда не коммитить
+android/key.properties
+**/*.jks
+**/*.keystore
+# Символы обфускации (загружаются в Crashlytics, в git не нужны)
+build/symbols/
+
+# Готовые сборки (RELEASE.bat)
+/release/

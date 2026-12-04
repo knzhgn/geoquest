@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/localization/strings.dart';
+import '../../core/router/routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/country_widgets.dart';
@@ -31,6 +32,13 @@ class CountryDetailScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(title),
             actions: [
+              if (state is CountryDetailLoaded && state.country.latitude != null)
+                IconButton(
+                  key: const Key('detail_show_on_map'),
+                  tooltip: s.showOnMap,
+                  icon: const Icon(Icons.map_outlined),
+                  onPressed: () => context.push(Routes.mapFocused(state.country.code)),
+                ),
               if (state is CountryDetailLoaded)
                 IconButton(
                   tooltip: state.isFavorite ? s.removeFromFavorites : s.addToFavorites,

@@ -2,7 +2,7 @@ name: geoquest
 description: "GeoQuest — справочник стран мира и викторины по флагам и столицам."
 publish_to: 'none'
 
-version: 0.8.0+8
+version: 1.0.0+10
 
 environment:
   sdk: ^3.8.0
@@ -42,15 +42,57 @@ dependencies:
   cloud_firestore: ^6.0.2
   firebase_messaging: ^16.0.2
   google_sign_in: ^7.2.0
+  firebase_crashlytics: ^5.0.0   # неделя 14: отчёты о сбоях
+
+  # Карты и геолокация (неделя 9)
+  google_maps_flutter: ^2.12.0
+  geolocator: ^14.0.0
+
+  # Датчики (неделя 11): акселерометр для «встряхни — случайная страна»
+  sensors_plus: ^6.1.0
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:            # неделя 13: сквозной сценарий на устройстве
     sdk: flutter
   flutter_lints: ^6.0.0
   build_runner: ^2.5.0
   json_serializable: ^6.9.0
   bloc_test: ^10.0.0
   mocktail: ^1.0.4
+  flutter_launcher_icons: ^0.14.3   # неделя 14: иконка
+  flutter_native_splash: ^2.4.6     # неделя 14: splash-экран
+
+# Иконка приложения: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/branding/icon.png
+  adaptive_icon_background: "#1565C0"
+  adaptive_icon_foreground: assets/branding/icon_foreground.png
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: assets/branding/icon.png
+    background_color: "#1565C0"
+    theme_color: "#1565C0"
+
+# Splash-экран: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#1565C0"
+  image: assets/branding/splash.png
+  color_dark: "#0F1B26"
+  image_dark: assets/branding/splash.png
+  android_12:
+    color: "#1565C0"
+    image: assets/branding/splash_android12.png
+    icon_background_color: "#1565C0"
+    color_dark: "#0F1B26"
+    image_dark: assets/branding/splash_android12.png
+    icon_background_color_dark: "#0F1B26"
+  web: true
+  ios: false
 
 flutter:
   uses-material-design: true
