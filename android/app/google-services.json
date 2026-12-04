@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "177259905783",
+    "project_id": "geoquest-knzhgn",
+    "storage_bucket": "geoquest-knzhgn.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:177259905783:android:9d858758b7923bd33549f2",
+        "android_client_info": {
+          "package_name": "kz.almau.geoquest"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "177259905783-t78ck5gn2bv3s1m5bcvsr9qcg2b7mjmd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARzEAYHIqN077FXRWtiXuXfVlgwzYEvbM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "177259905783-t78ck5gn2bv3s1m5bcvsr9qcg2b7mjmd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
