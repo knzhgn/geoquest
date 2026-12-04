@@ -1,9 +1,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Неделя 9: геопозиция для «Где я?» на карте -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- Неделя 11: виброотклик при встряхивании -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- Акселерометр не обязателен: без него приложение тоже ставится -->
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false"/>
     <application
-        android:label="geoquest"
+        android:label="GeoQuest"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Ключ Google Maps подставляется из android/local.properties
+             (MAPS_API_KEY=...) или переменной окружения — см. build.gradle.kts -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

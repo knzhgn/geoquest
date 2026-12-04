@@ -3,11 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/crash/crash_reporter.dart';
 import '../../core/di/injector.dart';
 import '../../core/localization/strings.dart';
+import '../../core/widgets/flag_image.dart';
 import '../../data/services/push_notification_service.dart';
 import '../../core/router/routes.dart';
+import '../../domain/repositories/device_repository.dart';
 import '../auth/auth_cubit.dart';
+import 'device_section.dart';
 import 'settings_provider.dart';
 
 /// Настройки: тема, язык, длина викторины, аккаунт.
@@ -122,6 +126,28 @@ class SettingsScreen extends StatelessWidget {
                       },
               ),
             ),
+          section(s.device),
+          DeviceInfoSection(device: sl<DeviceRepository>()),
+          section(s.diagnostics),
+          CrashlyticsSection(reporter: sl<CrashReporter>()),
+          // Неделя 10: профиль DevTools «до/после» в одной сборке.
+          ValueListenableBuilder<bool>(
+            valueListenable: ImagePerformance.optimized,
+            builder: (context, optimized, _) => SwitchListTile(
+              key: const Key('perf_images_switch'),
+              secondary: const Icon(Icons.speed),
+              title: Text(s.optimizeImages),
+              subtitle: Text(s.optimizeImagesHint),
+              value: optimized,
+              onChanged: (v) {
+                ImagePerformance.optimized.value = v;
+                // Сбрасываем кэш декодированных картинок, чтобы замер был честным.
+                PaintingBinding.instance.imageCache
+                  ..clear()
+                  ..clearLiveImages();
+              },
+            ),
+          ),
           const Divider(height: 32),
           ListTile(
             leading: const Icon(Icons.science_outlined),
