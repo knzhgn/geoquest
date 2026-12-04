@@ -9,6 +9,7 @@ abstract final class Routes {
   static const quiz = '/quiz';
   static const settings = '/settings';
   static const stateDemo = '/settings/state-demo';
+  static const map = '/map';
 
   /// Каталог с заранее выбранным регионом: /countries?region=Europe.
   static String countriesInRegion(String apiRegion) =>
@@ -19,6 +20,9 @@ abstract final class Routes {
 
   /// Карточка страны внутри вкладки «Избранное»: /favorites/KAZ.
   static String favoriteDetail(String code) => '$favorites/$code';
+
+  /// Карта мира, при необходимости — с выбранной страной: /map?focus=KAZ.
+  static String mapFocused([String? code]) => code == null ? map : '$map?focus=$code';
 
   /// Игра: /quiz/play?type=flagToCountry&region=Europe&count=10.
   static String quizPlay(QuizConfig config) => Uri(
