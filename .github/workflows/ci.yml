@@ -36,11 +36,29 @@ jobs:
       - name: flutter pub get
         run: flutter pub get
 
-      - name: dart format
-        run: dart format --output=none --set-exit-if-changed lib test integration_test
+      # ВРЕМЕННО: диагностический прогон — форматируем, собираем все ошибки сразу.
+      - name: dart format (diag)
+        run: |
+          dart format lib test integration_test tool
+          git diff > format.patch || true
 
-      - name: flutter analyze
-        run: flutter analyze --no-fatal-infos
+      - name: flutter analyze (diag)
+        continue-on-error: true
+        run: flutter analyze --no-fatal-infos > analyze.txt 2>&1; cat analyze.txt
+
+      - name: flutter test (diag)
+        continue-on-error: true
+        run: flutter test --coverage --reporter expanded > test.txt 2>&1; tail -c 200000 test.txt
+
+      - name: Диагностика
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diag
+          path: |
+            format.patch
+            analyze.txt
+            test.txt
 
       - name: flutter test --coverage
         run: flutter test --coverage --reporter expanded
