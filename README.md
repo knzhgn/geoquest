@@ -1,5 +1,7 @@
 # GeoQuest — справочник стран и викторины
 
+[![CI](https://github.com/knzhgn/geoquest/actions/workflows/ci.yml/badge.svg)](https://github.com/knzhgn/geoquest/actions/workflows/ci.yml)
+
 Индивидуальный проект по курсу мобильной разработки на Flutter.
 Тема №21: **Country Explorer & Quiz**. Автор: Кенжегулов Нургазы.
 
@@ -24,7 +26,7 @@
 GeoQuest объединяет справочник и викторину: из карточки страны можно сразу проверить себя,
 а вопросы викторины строятся из тех же живых данных.
 
-## MVP (недели 1–8)
+## MVP
 
 - Вход и регистрация (неделя 8 — Firebase Auth: email и Google).
 - Главная: «страна дня», быстрая викторина, статистика, переход по регионам.
@@ -34,6 +36,9 @@ GeoQuest объединяет справочник и викторину: из �
 - Избранное (работает без интернета, свайп для удаления с отменой).
 - Настройки: тема (системная/светлая/тёмная), язык (RU/EN), длина викторины; сохраняются между запусками.
 - Демо-экран управления состоянием (неделя 3).
+- Карта мира на Google Maps: маркер каждой страны, «Где я?» — геопозиция и ближайшие страны (неделя 9).
+- «Встряхните телефон — случайная страна»: акселерометр + вибрация через собственный MethodChannel (неделя 11).
+- Сведения об устройстве и батарее из Kotlin-кода (Platform Channel), проверка Crashlytics в настройках (недели 11, 14).
 
 ## Экраны
 
@@ -48,6 +53,7 @@ GeoQuest объединяет справочник и викторину: из �
 | 7 | Избранное | `/favorites` | Список, свайп-удаление с отменой |
 | 8 | Настройки | `/settings` | Тема, язык, длина викторины, выход |
 | 9 | Демо состояния | `/settings/state-demo` | setState → InheritedWidget → Provider |
+| 10 | Карта мира | `/map`, `/map?focus=KAZ` | Маркеры стран, «Где я?», ближайшие страны, обработка отказа в разрешении |
 
 Эскизы: [`docs/sketches.png`](docs/sketches.png).
 
@@ -181,6 +187,86 @@ firebase deploy --only firestore:rules
 для Google на Android добавить SHA-1 (`cd android && gradlew signingReport`) и указать
 Web client ID в `lib/core/config/firebase_config.dart`.
 
+## Карты и геолокация (неделя 9)
+
+| Что | Как сделано | Файлы |
+|---|---|---|
+| **Google Maps** | Маркер на каждую страну (координаты центра), информационное окно с названием и столицей, тап по маркеру — карточка внизу, тап по карточке — страница страны. Тёмный стиль карты в тёмной теме | `presentation/map/map_screen.dart`, `map_styles.dart` |
+| **Камера карты** | `animateCamera` к выбранной стране; переход «На карте» из карточки страны открывает `/map?focus=KAZ` | `map_screen.dart`, `country_detail_screen.dart` |
+| **Геопозиция** | `geolocator`: проверка службы → разрешение → позиция (точность low, таймаут 20 с, запасной вариант — последняя известная) | `data/repositories/geolocator_location_repository.dart` |
+| **Ближайшие страны** | Формула гаверсинусов, чистый Dart — покрыто unit-тестами | `domain/services/geo_math.dart` |
+| **Отказ в разрешении** | Отдельные состояния: «отказано» → «Повторить», «больше не спрашивать» → настройки приложения, GPS выключен → настройки геолокации, таймаут → «Повторить». Без разрешения карта работает, просто без «Где я?» | `domain/repositories/location_repository.dart`, `map_cubit.dart` |
+
+**Ключ Google Maps** (Google Cloud Console → APIs & Services → включить *Maps SDK for Android* и *Maps JavaScript API*
+→ Credentials → API key):
+
+- Android: строка `MAPS_API_KEY=ваш_ключ` в `android/local.properties` (файл не коммитится);
+  `build.gradle.kts` подставляет её в `AndroidManifest.xml`. В CI — секрет `MAPS_API_KEY`.
+- Web: заменить `MAPS_API_KEY` в `web/index.html`.
+
+## Производительность (неделя 10)
+
+`ListView.builder` / `GridView.builder`, пагинация по 20, `cached_network_image`, флаги нужного размера
+и декодирование под размер экрана (`memCacheWidth`), маркеры карты строятся один раз, `select` / `buildWhen`.
+Подробно, а также инструкция по замерам в DevTools «до/после» (переключатель *Настройки → Диагностика →
+Оптимизация изображений*) — в [`docs/performance.md`](docs/performance.md).
+
+## Нативные возможности (неделя 11)
+
+**Датчик — акселерометр** (`sensors_plus`). На главной: встряхните телефон, и откроется случайная страна.
+
+```
+акселерометр ──► ShakeDetector (domain, чистый Dart) ──► ShakeCubit ──► вибрация (MethodChannel)
+  sensors_plus      ≥ 2 пиков > 2.5 g за 0.8 с,            случайная        └► переход в карточку
+                    пауза 1.5 с между срабатываниями         страна
+```
+
+**Собственный Platform Channel** — `MethodChannel('kz.almau.geoquest/device')`:
+
+| Метод | Kotlin (`MainActivity.kt`) | Где используется |
+|---|---|---|
+| `getDeviceInfo` | `Build.MANUFACTURER`, `Build.MODEL`, `Build.VERSION` | Настройки → Устройство |
+| `getBatteryLevel` | `BatteryManager.BATTERY_PROPERTY_CAPACITY` | Настройки → Устройство |
+| `isCharging` | broadcast `ACTION_BATTERY_CHANGED` | Настройки → Устройство |
+| `vibrate(ms)` | `VibratorManager` (Android 12+) / `Vibrator` | Встряхивание, «Проверить вибрацию» |
+
+Dart-сторона — `lib/data/datasources/native/device_channel.dart`: ошибки `PlatformException` и отсутствие
+нативной части (`MissingPluginException` в web/Windows) обрабатываются, приложение не падает.
+Тест `test/data/device_channel_test.dart` подменяет нативный обработчик и проверяет обмен сообщениями.
+
+## CI/CD (неделя 12)
+
+GitHub Actions — [`.github/workflows/ci.yml`](.github/workflows/ci.yml), при каждом пуше и pull request:
+
+1. **check**: `flutter pub get` → `dart format --set-exit-if-changed` → `flutter analyze` →
+   `flutter test --coverage` → порог покрытия 40 % (`tool/coverage.dart`, таблица покрытия в Summary запуска) → артефакт `coverage-lcov`;
+2. **build**: `flutter build apk --release --obfuscate` (для `main` — ещё и AAB) → артефакт `geoquest-apk-N`;
+3. **integration** (`main` и ручной запуск): эмулятор Android API 34 → `flutter test integration_test`.
+
+Подпись release в CI — через секреты (см. [`docs/release.md`](docs/release.md#5-ci-подписанная-сборка-в-github-actions)),
+без них APK подписывается debug-ключом.
+
+## Тестирование (неделя 13)
+
+| Уровень | Файлы | Что проверяется |
+|---|---|---|
+| Unit | `test/domain/*`, `test/data/*`, `test/presentation/*_cubit_test.dart`, `countries_bloc_test.dart` | QuizGenerator, GeoMath, ShakeDetector, разбор JSON, offline-first репозиторий, MethodChannel, все BLoC/Cubit (`bloc_test`, моки `mocktail`) |
+| Widget | `test/widget_test.dart`, `test/presentation/screens_test.dart` | Вход, главная, каталог (поиск, фильтр, пусто, ошибка), карточка страны, избранное (свайп), выбор викторины, игра, настройки, карта (подсказки об отказе), демо состояния |
+| Integration | `integration_test/app_test.dart` | Сквозной сценарий на устройстве: вход → каталог → карточка → избранное → викторина целиком |
+
+```bash
+flutter test --coverage                         # unit + widget
+dart run tool/coverage.dart coverage/lcov.info 40
+flutter test integration_test                   # нужен телефон или эмулятор
+```
+
+## Публикация (неделя 14)
+
+- Подписанная release-сборка: `RELEASE.bat` (ключ, иконка, splash, AAB + APK с `--obfuscate`).
+- Firebase Crashlytics: необработанные ошибки уходят в консоль; проверка — *Настройки → Диагностика*.
+- Пакет для Google Play: описание, Data safety, политика конфиденциальности — [`docs/store/`](docs/store/);
+  шаги Play Console, Firebase App Distribution и App Store — [`docs/release.md`](docs/release.md).
+
 ## Тесты
 
 ```
@@ -188,10 +274,18 @@ test/
 ├── data/country_model_test.dart        разбор JSON, значения по умолчанию, toJson ↔ fromJson
 ├── data/country_repository_test.dart   offline-first, кэш, пагинация, поиск (mocktail)
 ├── data/local_repositories_test.dart   вход, избранное, история, настройки, синхронизация с облаком
+├── data/device_channel_test.dart       собственный MethodChannel (неделя 11)
 ├── domain/quiz_generator_test.dart     генерация вопросов
+├── domain/geo_math_test.dart           расстояния и ближайшие страны (неделя 9)
+├── domain/shake_detector_test.dart     распознавание встряхивания (неделя 11)
 ├── presentation/countries_bloc_test.dart  bloc_test: loading/success/failure, debounce, пагинация
 ├── presentation/quiz_cubit_test.dart   ход викторины и сохранение результата
+├── presentation/map_cubit_test.dart    карта: загрузка, геопозиция, отказ в разрешении
+├── presentation/shake_cubit_test.dart  встряхивание → вибрация → случайная страна
+├── presentation/screens_test.dart      widget-тесты экранов
+├── helpers/test_app.dart               общие моки и обёртка приложения
 └── widget_test.dart                    экран входа, ErrorView, экран игры
+integration_test/app_test.dart          сквозной сценарий на устройстве
 ```
 
 ## Запуск
@@ -199,12 +293,14 @@ test/
 ```bash
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # пересоздать *.g.dart (необязательно)
+dart format .
 flutter analyze
-flutter test
+flutter test --coverage
 flutter run
 ```
 
-На Windows то же самое делают `SETUP.bat` (один раз: создаёт папки платформ) и `CHECK.bat` (pub get, analyze, test).
+На Windows то же самое делают `SETUP.bat` (один раз: создаёт папки платформ) и `CHECK.bat`
+(pub get, format, analyze, test, покрытие). Release-сборка — `RELEASE.bat`.
 
 Задачи на Dart (неделя 1): `dart run dart_tasks/tasks.dart`.
 
@@ -220,12 +316,13 @@ flutter run
 | 6 | Локальное хранение | ✅ | `data/datasources/local/`, `country_repository_impl.dart` |
 | 7 | Навигация и адаптивность | ✅ | `core/router/`, `presentation/shell/app_shell.dart` |
 | 8 | Firebase | ✅ | `firebase_auth_repository.dart`, `user_firestore_data_source.dart`, `firestore.rules`, `push_notification_service.dart` |
-| 9 | Карты | ⏳ | Страна на Google Maps, «где я» — geolocator |
-| 10 | Производительность | ⏳ | DevTools до/после |
-| 11 | Нативные функции | ⏳ | Встряхнуть телефон → случайная страна (акселерометр), MethodChannel на Kotlin |
-| 12 | CI/CD | ⏳ | GitHub Actions |
-| 13 | Тесты | ⏳ | integration-тест, покрытие > 40 % |
-| 14 | Публикация | ⏳ | Подписанный AAB, Crashlytics |
+| 9 | Карты и геолокация | ✅ | `presentation/map/`, `geo_math.dart`, `geolocator_location_repository.dart` |
+| 10 | Производительность | ✅ | [`docs/performance.md`](docs/performance.md), `flag_image.dart` |
+| 11 | Нативные функции | ✅ | `MainActivity.kt`, `device_channel.dart`, `shake_detector.dart`, `shake_cubit.dart` |
+| 12 | CI/CD | ✅ | `.github/workflows/ci.yml`, `tool/coverage.dart` |
+| 13 | Тесты | ✅ | `test/`, `integration_test/` |
+| 14 | Публикация | ✅ | `RELEASE.bat`, `crash_reporter.dart`, [`docs/release.md`](docs/release.md), [`docs/store/`](docs/store/) |
+| 15 | Презентация и РК2 | ✅ | Демонстрация на устройстве, тесты, профилирование |
 
 ## Источники данных
 
